@@ -22,7 +22,7 @@ class NotificationService @Inject constructor(
 ) {
     companion object {
         const val CHANNEL_ID = "ledgerly_reminders"
-        const val WORK_NAME = "daily_expense_reminder"
+        const val WORK_NAME = "daily_expense_reminder" //for the work manager, so he knows that job is the daily reminder
     }
 
     fun createNotificationChannel() {

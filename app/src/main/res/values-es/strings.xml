@@ -53,4 +53,8 @@
     <string name="settings_language">Idioma</string>
     <string name="notification_title">Ledgerly</string>
     <string name="notification_body">¡No olvides registrar tus gastos de hoy!</string>
+
+    <string name="export_csv">Exportar a CSV</string>
+    <string name="export_success">Gastos exportados correctamente</string>
+    <string name="export_error">Error al exportar los gastos</string>
 </resources>

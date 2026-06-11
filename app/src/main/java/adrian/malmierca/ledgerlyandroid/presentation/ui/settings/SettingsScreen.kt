@@ -50,6 +50,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import adrian.malmierca.ledgerlyandroid.presentation.viewmodel.ExpenseViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,9 +65,24 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var currencyExpanded by remember { mutableStateOf(false) }
     var showDeleteAccountDialog by remember { mutableStateOf(false) }
-    val currencies = listOf("€", "$", "£", "¥")
     var passwordInput by remember { mutableStateOf("") }
     var deleteAccountError by remember { mutableStateOf<String?>(null) }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var exportMessage by remember { mutableStateOf<String?>(null) }
+    val expenseViewModel: ExpenseViewModel = hiltViewModel()
+
+    val exportSuccessMsg = stringResource(R.string.export_success)
+    val exportErrorMsg = stringResource(R.string.export_error)
+
+    val createDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        uri?.let {
+            val success = expenseViewModel.exportExpensesToCsv(it, context)
+            exportMessage = if (success) exportSuccessMsg else exportErrorMsg
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -134,43 +153,37 @@ fun SettingsScreen(
                 }
             }
 
-            //Currency
+            //Export CSV
             SettingsCard {
-                Text(
-                    text = stringResource(R.string.settings_currency),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(bottom = dimensionResource(R.dimen.text_padding))
-                )
-                ExposedDropdownMenuBox(
-                    expanded = currencyExpanded,
-                    onExpandedChange = { currencyExpanded = it }
-                ) {
-                    OutlinedTextField(
-                        value = uiState.currency,
-                        onValueChange = {},
-                        readOnly = true,
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = currencyExpanded)
+                Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
+                    Text(
+                        text = stringResource(R.string.export_csv),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium
+                    )
+                    exportMessage?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (message == stringResource(R.string.export_success))
+                                MaterialTheme.colorScheme.tertiary
+                            else
+                                MaterialTheme.colorScheme.error
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            exportMessage = null
+                            val timestamp = java.text.SimpleDateFormat(
+                                "yyyyMMdd_HHmmss",
+                                java.util.Locale.getDefault()
+                            ).format(java.util.Date())
+                            createDocumentLauncher.launch("ledgerly_expenses_$timestamp.csv")
                         },
                         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(MenuAnchorType.PrimaryNotEditable)
-                    )
-                    ExposedDropdownMenu(
-                        expanded = currencyExpanded,
-                        onDismissRequest = { currencyExpanded = false }
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        currencies.forEach { currency ->
-                            DropdownMenuItem(
-                                text = { Text(currency) },
-                                onClick = {
-                                    viewModel.setCurrency(currency)
-                                    currencyExpanded = false
-                                }
-                            )
-                        }
+                        Text(stringResource(R.string.export_csv))
                     }
                 }
             }

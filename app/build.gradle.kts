@@ -22,12 +22,32 @@ android {
     }
 
     buildTypes {
+        debug {
+            versionNameSuffix = "-debug"
+            buildConfigField("String", "ENV", "\"debug\"")
+        }
         release {
             isMinifyEnabled = false
+            buildConfigField("String", "ENV", "\"release\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    androidComponents {
+        beforeVariants { variantBuilder ->
+            // Desactivar el variant releaseUnitTest que no necesitamos
+            if (variantBuilder.buildType == "release" &&
+                variantBuilder.name.contains("UnitTest")) {
+                variantBuilder.enable = false
+            }
         }
     }
 
@@ -40,14 +60,6 @@ android {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
         }
-    }
-
-    kotlinOptions {
-        jvmTarget = "11"
-    }
-
-    buildFeatures {
-        compose = true
     }
 }
 

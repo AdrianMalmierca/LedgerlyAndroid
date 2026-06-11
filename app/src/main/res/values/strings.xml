@@ -53,4 +53,8 @@
     <string name="settings_language">Language</string>
     <string name="notification_title">Ledgerly</string>
     <string name="notification_body">Don\'t forget to log your expenses today!</string>
+
+    <string name="export_csv">Export to CSV</string>
+    <string name="export_success">Expenses exported successfully</string>
+    <string name="export_error">Error exporting expenses</string>
 </resources>

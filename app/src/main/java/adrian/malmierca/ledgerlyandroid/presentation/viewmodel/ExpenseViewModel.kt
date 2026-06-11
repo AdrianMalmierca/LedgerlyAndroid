@@ -137,7 +137,22 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
-    fun clearError() {
-        _uiState.value = _uiState.value.copy(errorMessage = null)
+    fun exportExpensesToCsv(uri: android.net.Uri, context: android.content.Context): Boolean {
+        return try {
+            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                val writer = outputStream.bufferedWriter()
+                writer.write("Title,Amount,Category,Date\n")
+                uiState.value.expenses.forEach { expense ->
+                    val date = java.text.SimpleDateFormat(
+                        "dd/MM/yyyy", java.util.Locale.getDefault()
+                    ).format(expense.date)
+                    writer.write("${expense.title},${expense.amount},${expense.category},$date\n")
+                }
+                writer.flush()
+            }
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 }

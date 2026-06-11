@@ -29,10 +29,12 @@ import adrian.malmierca.ledgerlyandroid.ui.theme.CategoryBills
 import adrian.malmierca.ledgerlyandroid.ui.theme.CategoryFood
 import adrian.malmierca.ledgerlyandroid.ui.theme.CategoryOther
 import adrian.malmierca.ledgerlyandroid.ui.theme.CategoryTransport
+import android.widget.TextView
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.viewinterop.AndroidView
 
 @Composable
 fun BarChart(
@@ -148,6 +150,22 @@ fun ExpenseChartScreen(
                 )
             }
         }
+
+        // AndroidView — interoperabilidad con Vistas clásicas
+        AndroidView(
+            factory = { context ->
+                TextView(context).apply {
+                    textSize = 14f
+                    setTextColor(android.graphics.Color.GRAY)
+                    setPadding(0, 8, 0, 8)
+                    gravity = android.view.Gravity.CENTER
+                }
+            },
+            update = { textView ->
+                textView.text = "${categoryTotals.size} categories · ${uiState.expenses.size} expenses"
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
 
         //Chart
         if (categoryTotals.isNotEmpty()) {

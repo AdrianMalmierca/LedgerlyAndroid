@@ -16,7 +16,6 @@ data class SettingsUiState(
     val darkMode: Boolean = false,
     val notificationsEnabled: Boolean = false,
     val notificationHour: Int = 20,
-    val currency: String = "€"
 )
 
 @HiltViewModel
@@ -29,13 +28,11 @@ class SettingsViewModel @Inject constructor(
         preferences.darkMode,
         preferences.notificationsEnabled,
         preferences.notificationHour,
-        preferences.currency
-    ) { darkMode, notifications, hour, currency ->
+    ) { darkMode, notifications, hour ->
         SettingsUiState(
             darkMode = darkMode,
             notificationsEnabled = notifications,
             notificationHour = hour,
-            currency = currency
         )
     }.stateIn(
         scope = viewModelScope, //while the viewmodel lives
@@ -65,9 +62,5 @@ class SettingsViewModel @Inject constructor(
                 notificationService.scheduleDailyReminder(hour)
             }
         }
-    }
-
-    fun setCurrency(currency: String) {
-        viewModelScope.launch { preferences.setCurrency(currency) }
     }
 }

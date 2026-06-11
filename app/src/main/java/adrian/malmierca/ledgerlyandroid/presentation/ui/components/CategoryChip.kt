@@ -37,7 +37,8 @@ fun CategoryChip(
             text = stringResource(labelRes),
             color = color,
             fontSize = 11.sp,
-            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_small), vertical = dimensionResource(R.dimen.padding_xsmall))
+            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_small),
+                vertical = dimensionResource(R.dimen.padding_xsmall))
         )
     }
 }

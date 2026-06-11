@@ -28,12 +28,13 @@ fun ExpenseItem(
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .ledgerlyCard(),
         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        )
     ) {
         Row(
             modifier = Modifier

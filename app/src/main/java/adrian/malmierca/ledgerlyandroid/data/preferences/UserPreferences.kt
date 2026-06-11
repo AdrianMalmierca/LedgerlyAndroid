@@ -24,13 +24,11 @@ class UserPreferences @Inject constructor(
         val DARK_MODE = booleanPreferencesKey("dark_mode")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val NOTIFICATION_HOUR = intPreferencesKey("notification_hour")
-        val CURRENCY = stringPreferencesKey("currency")
     }
 
     val darkMode: Flow<Boolean> = context.dataStore.data.map { it[DARK_MODE] ?: false }
     val notificationsEnabled: Flow<Boolean> = context.dataStore.data.map { it[NOTIFICATIONS_ENABLED] ?: false }
     val notificationHour: Flow<Int> = context.dataStore.data.map { it[NOTIFICATION_HOUR] ?: 20 }
-    val currency: Flow<String> = context.dataStore.data.map { it[CURRENCY] ?: "€" }
 
     //suspend because we save in datastore so it can takes time
     suspend fun setDarkMode(enabled: Boolean) {
@@ -43,9 +41,5 @@ class UserPreferences @Inject constructor(
 
     suspend fun setNotificationHour(hour: Int) {
         context.dataStore.edit { it[NOTIFICATION_HOUR] = hour }
-    }
-
-    suspend fun setCurrency(currency: String) {
-        context.dataStore.edit { it[CURRENCY] = currency }
     }
 }

@@ -67,6 +67,4 @@ class AuthViewModel @Inject constructor(
     fun clearError() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
     }
-
-    fun getCurrentUserId(): String? = authRepository.getCurrentUserId()
 }
