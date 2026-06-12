@@ -14,5 +14,6 @@ class LedgerlyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         notificationService.createNotificationChannel()
+        notificationService.scheduleOnLaunchReminder()
     }
 }

@@ -137,9 +137,10 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
+    //location where save the
     fun exportExpensesToCsv(uri: android.net.Uri, context: android.content.Context): Boolean {
         return try {
-            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+            context.contentResolver.openOutputStream(uri)?.use { outputStream -> //opens a writing flow
                 val writer = outputStream.bufferedWriter()
                 writer.write("Title,Amount,Category,Date\n")
                 uiState.value.expenses.forEach { expense ->
@@ -148,7 +149,7 @@ class ExpenseViewModel @Inject constructor(
                     ).format(expense.date)
                     writer.write("${expense.title},${expense.amount},${expense.category},$date\n")
                 }
-                writer.flush()
+                writer.flush() //everything writing is on the file
             }
             true
         } catch (e: Exception) {

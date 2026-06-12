@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import adrian.malmierca.ledgerlyandroid.R
+import androidx.work.OneTimeWorkRequestBuilder
 
 @Singleton
 class NotificationService @Inject constructor(
@@ -61,6 +62,14 @@ class NotificationService @Inject constructor(
 
     fun cancelReminder() {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+    }
+
+    fun scheduleOnLaunchReminder() {
+        val request = OneTimeWorkRequestBuilder<ReminderWorker>()
+            .setInitialDelay(5, TimeUnit.SECONDS)
+            .build()
+
+        WorkManager.getInstance(context).enqueue(request)
     }
 }
 
