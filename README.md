@@ -21,27 +21,37 @@ A native Android app built entirely with Jetpack Compose for tracking personal e
 ### Login screen
 Email/password authentication backed by Firebase Auth.
 
-<img src="assets/Login.png" alt="Login" width="300"/>
+<img src="assets/login.png" alt="Login" width="300"/>
+
+### SignUp screen
+Email and double password authentication backed by Firebase Auth.
+
+<img src="assets/signup.png" alt="Login" width="300"/>
 
 ### Expense list screen
 Search, filter by category, swipe to delete, and add new expenses from the floating action button.
 
-<img src="assets/ExpenseList.png" alt="Expense list" width="300"/>
+<img src="assets/list.png" alt="Expense list" width="300"/>
 
 ### Expense detail screen
 Full detail view of a single expense with date, category, and amount.
 
-<img src="assets/ExpenseDetail.png" alt="Detail" width="300"/>
+<img src="assets/detail.png" alt="Detail" width="300"/>
+
+### Add screen
+Screen to add a category putting the expense, the amount and the category.
+
+<img src="assets/add.png" alt="Expense list" width="300"/>
 
 ### Chart screen
 Visual breakdown of spending by category, drawn with a custom Canvas bar chart — no charting library needed.
 
-<img src="assets/Chart.png" alt="Chart" width="300"/>
+<img src="assets/chart.png" alt="Chart" width="300"/>
 
 ### Settings screen
 Dark mode toggle, daily reminder notification with configurable time, CSV export, and account deletion.
 
-<img src="assets/Settings.png" alt="Settings" width="300"/>
+<img src="assets/settings.png" alt="Settings" width="300"/>
 
 ---
 
