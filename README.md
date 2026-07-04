@@ -18,37 +18,45 @@ A native Android app built entirely with Jetpack Compose for tracking personal e
 ---
 
 ## Screenshots
+
 ### Login screen
+
 Email/password authentication backed by Firebase Auth.
 
 <img src="assets/login.png" alt="Login" width="300"/>
 
 ### SignUp screen
+
 Email and double password authentication backed by Firebase Auth.
 
 <img src="assets/signup.png" alt="Login" width="300"/>
 
 ### Expense list screen
+
 Search, filter by category, swipe to delete, and add new expenses from the floating action button.
 
 <img src="assets/list.png" alt="Expense list" width="300"/>
 
 ### Expense detail screen
+
 Full detail view of a single expense with date, category, and amount.
 
 <img src="assets/detail.png" alt="Detail" width="300"/>
 
 ### Add screen
+
 Screen to add a category putting the expense, the amount and the category.
 
 <img src="assets/add.png" alt="Expense list" width="300"/>
 
 ### Chart screen
+
 Visual breakdown of spending by category, drawn with a custom Canvas bar chart — no charting library needed.
 
 <img src="assets/chart.png" alt="Chart" width="300"/>
 
 ### Settings screen
+
 Dark mode toggle, daily reminder notification with configurable time, CSV export, and account deletion.
 
 <img src="assets/settings.png" alt="Settings" width="300"/>
@@ -56,6 +64,7 @@ Dark mode toggle, daily reminder notification with configurable time, CSV export
 ---
 
 ## Problem Statement
+
 Most personal finance apps either lock expense data to a single device or require a custom backend just to sync across phones. Ledgerly solves this with Firebase as a Backend-as-a-Service: no server to deploy, no API to maintain, and the user's expenses are available the moment they log in from a new device.
 
 Ledgerly Android is the second native client of the Ledgerly project — built after the iOS/SwiftUI version — adapting the same product to Kotlin, Jetpack Compose, and Material 3, while swapping the API-based sync model used on iOS for a fully Firebase-backed one.
@@ -63,12 +72,15 @@ Ledgerly Android is the second native client of the Ledgerly project — built a
 ---
 
 ## Features
+
 ### Authentication
+
 - Sign up and sign in with email and password via Firebase Auth
 - Re-authentication required before deleting an account, to prevent accidental data loss
 - Session persisted automatically across app restarts
 
 ### Expense list
+
 - Real-time list of expenses synced from Firestore via a `Flow`-based listener
 - Full-text search by title
 - Filter chips by category (Food, Transport, Bills, Other)
@@ -76,14 +88,17 @@ Ledgerly Android is the second native client of the Ledgerly project — built a
 - Floating action button opens an `AlertDialog` to add a new expense
 
 ### Expense detail
+
 - Full-screen breakdown of a single expense: title, amount, category, and formatted date
 
 ### Chart
+
 - Total spent and per-category breakdown
 - Custom bar chart drawn with Compose `Canvas` — added after dropping a third-party charting library that forced `minSdk 26`
 - An `AndroidView`-wrapped `TextView` demonstrates classic View interoperability inside Compose
 
 ### Settings
+
 - Dark mode toggle, persisted with Preferences DataStore and applied instantly via `MaterialTheme`
 - Daily reminder notification at a user-configurable hour, scheduled with WorkManager
 - A one-off "on launch" reminder fires a few seconds after opening the app, mirroring the iOS launch notification
@@ -153,6 +168,7 @@ LedgerlyAndroid/
 ---
 
 ## Data Source
+
 All expense data is stored in **Firebase Firestore**, scoped per authenticated user.
 
 **Collection structure:**
@@ -209,30 +225,35 @@ Or from Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 ---
 
 ## Architecture Decisions
+
 ### Firebase over Room
+
 Room would be the right call for a strictly offline app. Ledgerly is meant to be used across devices, so Firestore's real-time sync and built-in offline cache were chosen over a local-only database.
 
-### Canvas Bar Chart Instead of a Charting Library
-`co.yml:ycharts` was added first but forced `minSdk 26`. It was removed in favor of a hand-built bar chart using Compose `Canvas`, which has zero extra dependencies and full control over styling.
-
 ### Delete-Then-Clean-Up Order for Account Deletion
+
 `FirebaseUser.delete()` requires a recent sign-in. The original implementation re-authenticated, then deleted Firestore documents, then deleted the Auth account — and intermittently failed with "no user logged in" because Firestore calls between `reauthenticate()` and `delete()` invalidated the session token. The fix was re-authenticating and calling `delete()` immediately afterward, with no operations in between, then cleaning up Firestore documents using the previously captured `userId`.
 
 ### Single FAB Owned by the Tab Container
+
 Nesting a screen-level `Scaffold` (with its own FAB) inside a `MainScreen` `Scaffold` (with a bottom `NavigationBar`) caused the floating action button to render behind the navigation bar. The FAB was moved up to `MainScreen`'s `Scaffold` and the dialog state is passed down to `ExpenseListScreen` as parameters instead of being owned locally.
 
 ---
 
 ## Future Improvements
+
 ### Short Term
+
 - Edit existing expenses instead of only create/delete
 - Spending limits per category with threshold alerts
 
 ### Medium Term
+
 - Receipt photo attachments stored in Firebase Storage
 - Monthly trend line chart alongside the category bar chart
 
 ### Long Term
+
 - Multi-currency support with live exchange rate conversion
 - Home screen widget showing the current month's total
 - Unit and integration tests against the repository layer
@@ -240,17 +261,22 @@ Nesting a screen-level `Scaffold` (with its own FAB) inside a `MainScreen` `Scaf
 ---
 
 ## What I Learned Building This
+
 ### AGP 9 and Hilt Don't Mix Yet
+
 Android Gradle Plugin 9.x removes `BaseExtension` and folds Kotlin support directly into AGP, which breaks Hilt's Gradle plugin and makes `kapt` incompatible. Diagnosing this meant stepping back from the newest tooling to the AGP 8.10 / Gradle 8.11 / KSP combination that the whole ecosystem (Hilt included) currently supports.
 
 ### Firebase Token Lifetimes Are Stricter Than They Look
+
 Account deletion taught me that a successful re-authentication doesn't keep the session valid indefinitely through arbitrary intermediate network calls — the order of operations around `reauthenticate()` and `delete()` matters more than it appears to from the Firebase docs alone.
 
 ### Compose's Scaffold Doesn't Nest Cleanly
+
 Two `Scaffold`s stacked inside each other silently break floating elements like FABs. The fix reinforced a broader lesson: shared chrome (bottom nav, FAB, top bar) belongs to the screen that owns the navigation, not to every child screen individually.
 
 ### dimensionResource Needs a Composable Context
-Trying to call `dimensionResource` inside a `Canvas` draw scope or an `ActivityResultContracts` callback fails because neither is `@Composable`. The values have to be read into local variables in composable scope first, then captured by the non-composable lambda.
+
+Trying to call `dimensionResource` inside a `Canvas` draw scope or an `ActivityResultContracts` callback fails because neither is `@Composable`. The values have to be read into local variables in composable scope first.
 
 ---
 
@@ -266,4 +292,4 @@ MIT — free to use, modify, and deploy.
 Computer Engineer & Mobile Applications Master's Student
 [GitHub](https://github.com/AdrianMalmierca) · [LinkedIn](https://www.linkedin.com/in/adri%C3%A1n-mart%C3%ADn-malmierca-4aa6b0293/)
 
-_Built as the Android counterpart to the Ledgerly iOS app._
+_Built as the Android counterpart to the [Ledgerly iOS app](https://github.com/AdrianMalmierca/LedgerlyIOS)._
